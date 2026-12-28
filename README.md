@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bookshelf
 
-## Getting Started
+A personal reading tracker. Keep your books on shelves, follow your progress, and work towards a yearly reading goal.
 
-First, run the development server:
+**[Live demo](https://reading-list-ruby-tau.vercel.app/)** · **[Backend repository](https://github.com/gummymule/reading-list-api)**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![Bookshelf library page](docs/screenshot.png)
+
+> The backend runs on a free plan and sleeps when idle, so the first request may be slow.
+
+## Features
+
+- Register, log in, and log out, with a private library for each account
+- Add, edit, and delete books, including cover image and genre
+- Three shelves: Want to Read, Currently Reading, and Read
+- Reading progress and favorites
+- Search by title, author, or genre, and sort by date added or title
+- Yearly reading goal with a progress bar
+
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Server state | TanStack Query |
+| Forms | React Hook Form, Zod |
+| UI | Tailwind CSS 4, shadcn/ui, Lucide icons |
+| Backend | Go, PostgreSQL ([separate repository](https://github.com/gummymule/reading-list-api)) |
+| Hosting | Vercel (frontend), Railway (API and database) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser -->|"/api/*"| Next["Next.js on Vercel"]
+    Next -->|rewrite| API["Go API on Railway"]
+    API --> DB[(PostgreSQL)]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Technical decisions
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **API requests go through a Next.js rewrite.** The browser only talks to the frontend's domain, so the `HttpOnly` login cookie is first-party and isn't affected by third-party cookie blocking.
+- **Favorites update optimistically.** The heart changes immediately and rolls back if the request fails.
+- **Search and sort live in the URL.** A filtered view survives a refresh and can be bookmarked. Search input is debounced.
+- **Data access is layered.** Components call hooks, hooks call repositories, and repositories share one typed API client.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Run locally
 
-## Learn More
+You need Node.js 20.9 or later and the [backend](https://github.com/gummymule/reading-list-api) running on port 8080.
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+git clone https://github.com/gummymule/reading-list.git
+cd reading-list
+npm install
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Environment variables
 
-## Deploy on Vercel
+| Name | Description | Default |
+|---|---|---|
+| `API_URL` | Backend origin, without `/api` or a trailing slash | `http://localhost:8080` |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`API_URL` is read at build time, so redeploy after changing it.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project structure
+
+```
+src/
+├── app/            Pages and layouts
+├── components/     UI and feature components
+├── constants/      Form schemas, query keys, labels
+├── hooks/          Queries and mutations
+├── lib/            API client and utilities
+├── repositories/   API calls grouped by resource
+└── types/          Shared TypeScript types
+```
+
+## Known limitations
+
+- Password reset is turned off in production until email delivery is added.

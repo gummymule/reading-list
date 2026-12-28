@@ -35,7 +35,7 @@ export default function LoginPage() {
       await login(values);
       router.push('/');
     } catch (error) {
-      setServerError(error instanceof ApiError ? error.message : 'Something went wrong');
+      setServerError(error instanceof ApiError ? error.responseDesc : 'Something went wrong');
     } finally {
       setIsSubmitting(false);
     }
@@ -90,14 +90,14 @@ export default function LoginPage() {
               )}
             />
 
-            <div className="-mt-3 text-right">
+            {/* <div className="-mt-3 text-right">
               <Link
                 href="/forgot-password"
                 className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
               >
                 Forgot password?
               </Link>
-            </div>
+            </div> */}
 
             {serverError && (
               <p className="text-sm font-medium text-destructive">{serverError}</p>

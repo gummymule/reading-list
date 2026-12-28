@@ -36,7 +36,7 @@ export default function RegisterPage() {
       await registerUser(values);
       router.push('/');
     } catch (error) {
-      setServerError(error instanceof ApiError ? error.message : 'Something went wrong');
+      setServerError(error instanceof ApiError ? error.responseDesc : 'Something went wrong');
     } finally {
       setIsSubmitting(false);
     }
